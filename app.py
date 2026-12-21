@@ -31,10 +31,10 @@ st.html("""
 .cf-info b.alt {background:#fff1db;color:#8c5104;}
 .small-title {font-size:.84rem; color:#4c6463; font-weight:650;margin:.35rem 0;}
 [data-testid="stChatMessage"] {padding:1rem;border-radius:16px;}
-.st-key-try button {text-align:left; justify-content:flex-start; border-radius:12px;
+.st-key-try button {text-align:left; justify-content:flex-start !important; border-radius:12px;
                     padding:.85rem 1rem; color:#244442; border:1px solid #dae7e4;}
 .st-key-try button:hover {background:#f2fbf8; border-color:#08765e;}
-.st-key-try button p {word-break:keep-all;line-height:1.6;}
+.st-key-try button p {text-align:left;word-break:keep-all;line-height:1.6;}
 [data-testid="stExpander"] summary p {word-break:keep-all;}
 .source-line {line-height:1.75; margin:.25rem 0 .46rem;overflow-wrap:anywhere;}
 .source-line b {color:#086652;margin-right:.55rem}
@@ -187,7 +187,11 @@ for turn in st.session_state.turns:
     render(turn)
 
 example = None
+placeholder = "어떤 오류가 발생했나요? 실행한 작업과 오류 메시지를 적어 주세요."
 if not st.session_state.turns:
+    # 짧은 화면에서도 첫 방문 때 대화창 쪽으로 자동 스크롤되지 않게 한다.
+    with st.container():
+        typed = st.chat_input(placeholder, max_chars=600, key="first_question")
     with st.container(key="try"):
         st.html('<div class="small-title">이런 질문으로 시작해 보세요</div>')
         for icon, sample in [
@@ -199,7 +203,8 @@ if not st.session_state.turns:
                 example = sample
         st.caption("노트로 확인하기 어려운 내용은 추측하지 않아요.")
 
-typed = st.chat_input("어떤 오류가 발생했나요? 실행한 작업과 오류 메시지를 적어 주세요.", max_chars=600)
+else:
+    typed = st.chat_input(placeholder, max_chars=600, key="next_question")
 question = (typed or example or "").strip()
 if question:
     with st.chat_message("user", avatar=":material/person:"):

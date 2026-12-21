@@ -10,11 +10,11 @@ from prepare import prepare
 from search import KEYWORD, MODEL, TOP_K, VectorIndex, fallback, signature
 
 st.set_page_config(page_title="CodeFix AI | 코딩 오류 해결 도우미", page_icon=":material/terminal:",
-                   layout="centered", initial_sidebar_state="expanded")
+                   layout="centered", initial_sidebar_state="auto")
 
 st.html("""
 <style>
-.block-container {padding-top:3.8rem; padding-bottom:3rem; max-width: 50rem;}
+.block-container {padding-top:4.6rem !important; padding-bottom:3rem; max-width: 50rem;}
 [data-testid="stSidebar"] [data-testid="stSidebarContent"] {border-right:1px solid #dfebe6}
 [data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {padding-top:2.25rem;}
 .brand {display:flex;align-items:center;gap:.7rem;font-size:1.28rem;letter-spacing:-.04em;
@@ -24,7 +24,11 @@ st.html("""
 .eyebrow {color:#08765e; font-size:.78rem; letter-spacing:.075em; font-weight:700; margin-bottom:.45rem;}
 .lead {font-size:clamp(1.8rem,4vw,2.38rem);letter-spacing:-.055em;line-height:1.3;
        font-weight:800;word-break:keep-all; margin:0 0 .55rem;}
-.intro {color:#4e6766; line-height:1.75;word-break:keep-all;margin-bottom:.9rem}
+.intro {color:#4e6766; line-height:1.75;word-break:keep-all;margin-bottom:.25rem}
+.cf-info {display:flex;align-items:center;flex-wrap:wrap;gap:.55rem;font-size:.82rem;
+          color:#4e6766;word-break:keep-all;}
+.cf-info b {padding:.22rem .62rem;background:#e7f6f0;border-radius:8px;color:#096d59;}
+.cf-info b.alt {background:#fff1db;color:#8c5104;}
 .small-title {font-size:.84rem; color:#4c6463; font-weight:650;margin:.35rem 0;}
 [data-testid="stChatMessage"] {padding:1rem;border-radius:16px;}
 .st-key-try button {text-align:left; justify-content:flex-start; border-radius:12px;
@@ -174,6 +178,8 @@ with st.sidebar:
     st.caption("답변의 [문서 1]은 이번 검색의 첫 번째 사례예요. 검색 근거를 펼치면 사례 번호와 원문 위치를 볼 수 있어요.")
     st.caption("질문과 검색한 사례가 FactChat에 전송됩니다. 개인 정보나 비밀키는 입력하지 마세요.")
 
+st.html(f'<div class="cf-info"><b class="{"alt" if index.mode == KEYWORD else ""}">{index.mode}</b>'
+        f'<span>청크 {index.count}개 · 상위 {k}개 검색</span></div>')
 if not key:
     st.info("현재는 원문 검색만 가능합니다. 앱 관리자가 Streamlit Secrets에 OPENAI_API_KEY를 등록하면 FactChat 답변이 표시됩니다.")
 

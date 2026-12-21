@@ -1,5 +1,7 @@
 # CodeFix AI | 코딩 오류 해결 도우미
 
+[공개 앱에서 질문하기](https://baegopayolo-codefix-ai.streamlit.app/) · [앱 소스](app.py) · [실습 노트](notes/)
+
 오류 메시지나 증상을 한국어로 질문하면 관련 실습 사례를 검색합니다. FactChat이 원인, 해결 방법, 확인 방법을 설명하고 인용 번호를 붙입니다. 예를 들어 `배포 후 ModuleNotFoundError가 떠요`라고 입력한 뒤 **검색 근거**를 펼쳐 직접 대조할 수 있습니다.
 
 ## 어떤 기록을 찾나요?
@@ -17,7 +19,7 @@
 
 ## 실행하기
 
-Python 3.12 또는 3.13 환경에서 저장소 루트로 이동합니다. Windows PowerShell 예시입니다.
+로컬에서는 Python 3.13, Streamlit Community Cloud에서는 Python 3.14로 실행했습니다. 저장소 루트에서 아래 명령을 사용하세요. Windows PowerShell 예시입니다.
 
 ```powershell
 python -m venv .venv
@@ -43,6 +45,10 @@ OPENAI_API_KEY = "여기에 본인의 FactChat 키 입력"
 5. **대조** · [app.py](app.py)의 [문서 1]은 이번 검색의 첫 결과입니다. 인용을 누르면 GitHub 원문으로 이동합니다. 검색 근거에서는 사례 ID, 파일명, 시작 행, 실제 기록 여부와 본문을 볼 수 있습니다. 대화는 현재 세션에만 보관하며 이전 질문을 다음 검색에 섞지 않습니다.
 
 원문을 고치려면 `notes/*.md`를 수정한 뒤 `python prepare.py`를 실행하고 변경한 원문과 JSONL을 함께 커밋합니다. 앱도 실행할 때 원문과 변환본을 대조합니다. JSONL만 고치면 다음 실행에서 Markdown 내용으로 복구됩니다.
+
+## 동작 점검
+
+위 가상환경에서 `python -m unittest -v`로 출처 복원, 누락·중복 거부, 검색 결과 전달, 인용 번호 검사, 키워드 검색, 실제 ChromaDB 조회와 입력 갱신을 점검합니다. 생성 함수의 단위 테스트는 모의 응답을 씁니다. 실제 FactChat 성공 여부는 공개 앱에서 **FactChat 생성** 표시와 인용 원문을 함께 확인해야 합니다.
 
 ## 설계 참고
 

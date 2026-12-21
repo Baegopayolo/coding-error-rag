@@ -7,7 +7,7 @@ from pathlib import Path
 import re
 import sqlite3
 from functools import lru_cache
-from threading import Lock
+from contextlib import closing
 
 from filelock import FileLock
 
@@ -140,21 +140,20 @@ class KeywordIndex:
     def __init__(self, rows):
         self.rows = rows
         self.count = len(rows)
-        self.lock = Lock()
-        self.db = sqlite3.connect(":memory:", check_same_thread=False)
-        self.db.execute("CREATE VIRTUAL TABLE notes USING fts5(title, body)")
+        self.fields = []
         for row in rows:
             fields = [row["metadata"]["조제목"], row["page_content"]]
-            self.db.execute("INSERT INTO notes VALUES (?, ?)", [" ".join(terms(s)) for s in fields])
-        self.db.commit()
+            self.fields.append([" ".join(terms(s)) for s in fields])
 
     def search(self, question, k=TOP_K):
         tokens = list(terms(question))
         query = " OR ".join(f'"{term}"' for term in dict.fromkeys(tokens))
         if not query:
             return []
-        with self.lock:
-            matches = self.db.execute(
+        with closing(sqlite3.connect(":memory:")) as db:
+            db.execute("CREATE VIRTUAL TABLE notes USING fts5(title, body)")
+            db.executemany("INSERT INTO notes VALUES (?, ?)", self.fields)
+            matches = db.execute(
                 "SELECT rowid FROM notes WHERE notes MATCH ? ORDER BY bm25(notes, 3, 1), rowid",
                 (query,),
             ).fetchall()
